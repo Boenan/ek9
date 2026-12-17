@@ -39,6 +39,7 @@ A list updates itself in the background. It draws the rows again only when the t
 | Key | Action |
 |---|---|
 | `:` | Select a resource type, for example `deploy`, `pods argocd`, or `pods -A`. A saved view name also works. `C-u :` loads the types of the cluster again. |
+| `g` | Refresh the list. `g` also loads the namespaces and the types of the cluster again, so new namespaces and new CRDs show in `n` and `:`. |
 | `RET` / `^` | Go down a level / go back up |
 | `n` / `c` | Select a namespace / a context |
 | `v` | Open a saved view |

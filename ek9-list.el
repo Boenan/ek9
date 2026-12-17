@@ -1017,12 +1017,18 @@ EVENT is (TYPE . OBJECT), see `ek9-proxy-watch'."
   "Get the resources of the list buffer from the cluster again.
 If BUFFER is nil, use the current buffer.  If a refresh already waits
 or runs, do not start another one.  If RETRY is non-nil, try the
-watch again after many failures.  Interactively, RETRY is t."
+watch again after many failures.  RETRY also loads the namespace
+names and the resource types of the current context again in the
+background, so that new namespaces and new CRDs show in the
+completion of \[ek9-list-switch-namespace] and \[ek9-list-select-resource].
+Interactively, RETRY is t."
   (interactive (list nil t) ek9-list-mode)
   (with-current-buffer (or buffer (current-buffer))
     (when retry
       (setq ek9-list--watch-failures 0
-            ek9-list--metrics-time nil))
+            ek9-list--metrics-time nil)
+      (ek9-context-prefetch-namespaces)
+      (ek9-types-prefetch t t))
     (if (ek9-list--paused-p)
         ;; Do not show rows of a context that the tab line does not show.
         (unless (and ek9-list--loaded (null ek9-list--items))

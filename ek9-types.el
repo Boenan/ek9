@@ -219,11 +219,13 @@ function does not stop the others."
       (with-demoted-errors "ek9: Error after the types loaded: %S"
         (funcall callback)))))
 
-(defun ek9-types--load (refresh priority)
+(defun ek9-types--load (refresh priority &optional quiet)
   "Load the discovered types of the current context with PRIORITY.
 PRIORITY is a value of `ek9-process-priority'.  Do nothing if the
 types are in the cache, unless REFRESH is non-nil.  If a load for
-the context runs, do not start another one.  Return the job, or nil."
+the context runs, do not start another one.  If QUIET is non-nil,
+show no message after a successful load, and do not change the
+lists whose type did not change.  Return the job, or nil."
   (let* ((context (ek9-context-current))
          ;; The callbacks must use these tables, also if they run later.
          (table ek9-types--cache)
@@ -260,20 +262,25 @@ the context runs, do not start another one.  Return the job, or nil."
                (when refresh
                  ;; The open lists still have the old type objects.
                  (when (equal context (ek9-context-current))
-                   (ek9-types--update-buffers t))
-                 (message "ek9: Loaded %d types" (length types)))
+                   (ek9-types--update-buffers t quiet))
+                 (unless quiet
+                   (message "ek9: Loaded %d types" (length types))))
                (ek9-types--finish context jobs waiting))))
           (lambda (_exit-code stderr)
             (funcall failed (ek9-process-error-summary stderr))))
          jobs))))))
 
-(defun ek9-types-prefetch (&optional refresh)
+(defun ek9-types-prefetch (&optional refresh quiet)
   "Load the discovered types of the current context in the background.
 Do nothing if they are in the cache, unless REFRESH is non-nil.  A
-REFRESH load does not wait behind the timer refreshes.  If kubectl
-fails, show a message and keep an empty list, so that ek9 does not
-try again until a refresh.  Return the job, or nil."
-  (ek9-types--load refresh (if refresh 'user 'background)))
+REFRESH load does not wait behind the timer refreshes, unless QUIET
+is non-nil.  If QUIET is non-nil, show no message after a successful
+load, and do not change the lists whose type did not change.  If
+kubectl fails, show a message and keep an empty list, so that ek9
+does not try again until a refresh.  Return the job, or nil."
+  (ek9-types--load refresh
+                   (if (and refresh (not quiet)) 'user 'background)
+                   quiet))
 
 (defun ek9-types-ensure (callback)
   "Call CALLBACK with no arguments when the discovered types are loaded.
@@ -288,14 +295,16 @@ value of CALLBACK."
       (ek9-types--load nil 'user)
       nil)))
 
-(defun ek9-types--update-buffers (refresh)
+(defun ek9-types--update-buffers (refresh &optional quiet)
   "Give the list buffers of discovered types the types of this context.
 A type of another context can have another version and other
 columns.  If the current context does not have the type, keep the
 old one: then kubectl shows the error in the tab line.  If REFRESH is
 non-nil, also remove the old rows and refresh the visible buffers.
-Else `ek9-list--context-changed' does this.  Skip the paused views
-and the drill-down buffers of an old context."
+Else `ek9-list--context-changed' does this.  If QUIET is non-nil and
+the new type is `equal' to the old type, only replace the type object:
+keep the rows and the sort.  Skip the paused views and the drill-down
+buffers of an old context."
   (dolist (buffer (ek9-list--buffers))
     (with-demoted-errors "ek9: Cannot update a list: %S"
       (with-current-buffer buffer
@@ -305,13 +314,17 @@ and the drill-down buffers of an old context."
                          (not (ek9-list--paused-p))
                          (not (ek9-list--stale-p buffer))
                          (ek9-types--lookup name))))
-          (when (and new (not (eq new old)))
+          (cond
+           ((or (null new) (eq new old)))
+           ((and quiet (equal new old))
+            (setq ek9-list--resource new))
+           (t
             (setq ek9-list--resource new
                   tabulated-list-sort-key (ek9-resource-sort new))
             (when refresh
               (ek9-list--reset))
             (when (and refresh (get-buffer-window buffer 'visible))
-              (ek9-list-refresh))))))))
+              (ek9-list-refresh)))))))))
 
 (defun ek9-types--context-changed ()
   "Load the types of the new context, and update the lists of them.

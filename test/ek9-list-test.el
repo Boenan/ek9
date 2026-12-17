@@ -195,6 +195,22 @@ The pods buffer is current in BODY.  Kill it after BODY."
     (should (string-match-p "Forbidden" ek9-list--error))
     (should (= (length tabulated-list-entries) 8))))
 
+;; The g key also loads the namespaces and the types again, so that
+;; new namespaces and new CRDs show without an Emacs restart.
+(ert-deftest ek9-list-refresh-key-reloads-caches ()
+  (ek9-test--with-pods-buffer
+    (let (calls)
+      (cl-letf (((symbol-function 'ek9-context-prefetch-namespaces)
+                 (lambda () (push 'namespaces calls)))
+                ((symbol-function 'ek9-types-prefetch)
+                 (lambda (&rest args) (push (cons 'types args) calls))))
+        (ek9-list-refresh)
+        (should-not calls)
+        (call-interactively #'ek9-list-refresh))
+      (should (= (length calls) 2))
+      (should (memq 'namespaces calls))
+      (should (member '(types t t) calls)))))
+
 (ert-deftest ek9-list-ignores-old-results ()
   (ek9-test--with-pods-buffer
     (let ((old-generation ek9-list--generation))
