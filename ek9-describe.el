@@ -37,6 +37,7 @@
 (require 'ek9-list)
 
 (declare-function yaml-mode "ext:yaml-mode")
+(declare-function ek9-certificate-show "ek9-certificate")
 
 (defvar-local ek9-view--args nil
   "The kubectl arguments that make the content of the view buffer.")
@@ -52,6 +53,7 @@
 (defvar-keymap ek9-view-mode-map
   :doc "Keymap for `ek9-view-mode'."
   "g" #'ek9-view-refresh
+  "x" #'ek9-certificate-show
   "q" #'quit-window)
 
 (define-minor-mode ek9-view-mode

@@ -11,6 +11,7 @@ Thus, a list refresh is fast, and the lists show the same columns as `kubectl ge
 
 - Emacs 30.2 or later.
 - `kubectl` in your `PATH`. The types after the common ones (see below) need a `kubectl` that supports `kubectl api-resources -o json`.
+- `openssl` in your `PATH`, only if you want to read certificates (see below).
 
 ## Installation
 
@@ -54,6 +55,19 @@ A list updates itself in the background. It draws the rows again only when the t
 | `S` / `R` / `D` | Scale / restart / delete |
 | `x` | Decode a secret |
 | `Q` | Kill all ek9 buffers |
+
+## Certificates
+
+ek9 can show a certificate as readable text, as `openssl x509 -text` does.
+
+- For a secret, push `x` to decode it. Then push `x` again.
+- For a config map, push `y` to show the YAML. Then push `x`.
+
+ek9 shows all certificates of the buffer. Point goes to the certificate that you were on.
+The comment above each certificate shows its key in the secret or the config map.
+Push `q` to go back.
+ek9 reads only text with `BEGIN CERTIFICATE`. It does not read binary formats, for example DER or PKCS#12.
+The option `ek9-openssl-executable` sets the path of `openssl`.
 
 ## Logs
 

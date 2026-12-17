@@ -10,6 +10,7 @@
 (package-file "ek9.el")
 (files "ek9.el"
        "ek9-action.el"
+       "ek9-certificate.el"
        "ek9-context.el"
        "ek9-describe.el"
        "ek9-edit.el"
