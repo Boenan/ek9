@@ -335,6 +335,25 @@ Wait until the rows are loaded.  Return the buffer."
       (ek9-test--wait-until
        (lambda () (and ek9-list--loaded (= (length ek9-list--columns) 12)))))))
 
+;; A quiet reload, as `g' does, replaces a type that did not change
+;; without a message, and keeps the rows and the sort of its lists.
+(ert-deftest ek9-types-quiet-reload-keeps-same-lists ()
+  (ek9-test--with-crds
+    (with-current-buffer (ek9-test--open-crd-list 'widgets.ek9.example.com)
+      (setq tabulated-list-sort-key '("NAME" . nil))
+      (let ((old ek9-list--resource)
+            (entries tabulated-list-entries)
+            messages)
+        (cl-letf (((symbol-function 'message)
+                   (lambda (format &rest args)
+                     (push (apply #'format format args) messages))))
+          (ek9-test--wait (ek9-types-prefetch t t)))
+        (should-not messages)
+        (should-not (eq ek9-list--resource old))
+        (should (eq ek9-list--resource (ek9-resource-get 'widgets.ek9.example.com)))
+        (should (equal tabulated-list-sort-key '("NAME" . nil)))
+        (should (eq tabulated-list-entries entries))))))
+
 ;;;; Wide columns
 
 (ert-deftest ek9-types-toggle-wide-hides-wide-columns ()
