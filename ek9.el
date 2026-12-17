@@ -41,6 +41,7 @@
 (require 'ek9-list)
 (require 'ek9-types)
 (require 'ek9-describe)
+(require 'ek9-certificate)
 (require 'ek9-logs)
 (require 'ek9-action)
 (require 'ek9-edit)
@@ -69,7 +70,7 @@ a list buffer also kills the buffer of its proxy request."
   (and (buffer-live-p buffer)
        (with-current-buffer buffer
          (or (derived-mode-p 'ek9-list-mode 'ek9-logs-mode 'ek9-portfwd-mode
-                             'ek9-describe-mode)
+                             'ek9-describe-mode 'ek9-certificate-mode)
              ek9-view-mode
              ek9-edit-mode
              ek9-exec--context))))

@@ -43,6 +43,8 @@ In BODY, `messages' is the list of messages, newest first."
            (yaml (ek9-test--make-buffer
                   "*ek9 yaml x*" (lambda () (fundamental-mode) (ek9-view-mode 1))))
            (logs (ek9-test--make-buffer "*ek9 logs x*" #'ek9-logs-mode))
+           (certificates (ek9-test--make-buffer
+                          "*ek9 certificates of x*" #'ek9-certificate-mode))
            (shell (ek9-test--make-buffer
                    "*ek9 shell x*" (lambda () (setq ek9-exec--context "dev"))))
            (manager (ek9-port-forwards))
@@ -50,12 +52,13 @@ In BODY, `messages' is the list of messages, newest first."
       (unwind-protect
           (progn
             (ek9-kill-all-buffers)
-            (dolist (buffer (list list describe yaml logs shell manager))
+            (dolist (buffer (list list describe yaml logs certificates
+                                  shell manager))
               (should-not (buffer-live-p buffer)))
             ;; A buffer that only has a similar name stays.
             (should (buffer-live-p other))
             (should-not ek9-list--timer)
-            (should (equal (car messages) "ek9: Killed 6 buffers")))
+            (should (equal (car messages) "ek9: Killed 7 buffers")))
         (kill-buffer other)))))
 
 (ert-deftest ek9-kill-all-buffers-keeps-refused-edit ()
