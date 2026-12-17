@@ -2,6 +2,18 @@
 
 <!-- cicada:insert -->
 
+## 0.4.0 (2026-12-17)
+
+### Features
+
+* translate base64 decoded certificates in configmap and secrets (#13) ([dc274e1](https://github.com/Boenan/ek9/commit/dc274e1c750c32857a95079f3372ab30553b8e2a))
+
+### Bug Fixes
+
+* key g updates cache with namespaces and crds (#11) ([a470de0](https://github.com/Boenan/ek9/commit/a470de03d6f096577b5611112efabb13d733075a))
+
+[Compare with 0.3.0](https://github.com/Boenan/ek9/compare/0.3.0...0.4.0)
+
 ## 0.3.0 (2026-11-14)
 
 ### Features
