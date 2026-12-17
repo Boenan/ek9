@@ -47,7 +47,7 @@ ek9 uses it only to show certificates as readable text."
   "Regexp that matches a YAML key with a text block as its value.")
 
 (defun ek9-certificate--key (position)
-  "Return the YAML key whose value contains the line at POSITION, or nil.
+  "Return the YAML key of the text block at POSITION, or nil.
 A config map value can contain YAML with its own keys.  Thus, return
 the outermost key that has a text block as its value."
   (save-excursion
